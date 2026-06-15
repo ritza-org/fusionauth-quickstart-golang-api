@@ -1,4 +1,3 @@
-// tag::package-imports[]
 package main
 
 import (
@@ -19,9 +18,7 @@ import (
   "github.com/golang-jwt/jwt/v4"
 )
 
-// end::package-imports[]
 
-// tag::define-struct[]
 type ChangeResponse struct {
   Message string
   Change  []DenominationCounter
@@ -32,31 +29,23 @@ type DenominationCounter struct {
   Count        int
 }
 
-// end::define-struct[]
 
-// tag::verify-key[]
 var verifyKey *rsa.PublicKey
 
-// end::verify-key[]
 
-// tag::main[]
 func main() {
   fmt.Println("server")
   handleRequests()
 }
 
-// end::main[]
 
-// tag::handlers[]
 func handleRequests() {
   http.Handle("/make-change", isAuthorized(makeChange))
   http.Handle("/panic", isAuthorized(panic))
   log.Fatal(http.ListenAndServe(":9001", nil))
 }
 
-// end::handlers[]
 
-// tag::panic-function[]
 func panic(w http.ResponseWriter, r *http.Request) {
   message := ""
   var status int
@@ -76,9 +65,7 @@ func panic(w http.ResponseWriter, r *http.Request) {
   SetWriterReturn(w, status, responseObject)
 }
 
-// end::panic-function[]
 
-// tag::make-change-function[]
 func makeChange(w http.ResponseWriter, r *http.Request) {
   response := ChangeResponse{}
 
@@ -138,9 +125,7 @@ func makeChange(w http.ResponseWriter, r *http.Request) {
 
 }
 
-// end::make-change-function[]
 
-// tag::authorization[]
 func isAuthorized(endpoint func(http.ResponseWriter, *http.Request)) http.Handler {
   return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
     reqToken := ""
@@ -152,7 +137,7 @@ func isAuthorized(endpoint func(http.ResponseWriter, *http.Request)) http.Handle
         reqToken = splitToken[1]
       }
     } else {
-      reqToken = tokenCookie.Value 
+      reqToken = tokenCookie.Value
     }
 
     responseObject := make(map[string]string)
@@ -211,9 +196,7 @@ func isAuthorized(endpoint func(http.ResponseWriter, *http.Request)) http.Handle
   })
 }
 
-// end::authorization[]
 
-// tag::set-public-key[]
 func setPublicKey(kid string) {
   if verifyKey == nil {
     response, err := http.Get("http://localhost:9011/api/jwt/public-key?kid=" + kid)
@@ -241,9 +224,7 @@ func setPublicKey(kid string) {
   }
 }
 
-// end::set-public-key[]
 
-// tag::contains-roles[]
 // function for finding the intersection of two arrays
 func containsRole(roles []string, rolesToCheck []string) []string {
   intersection := make([]string, 0)
@@ -265,9 +246,7 @@ func containsRole(roles []string, rolesToCheck []string) []string {
   return intersection
 }
 
-// end::contains-roles[]
 
-// tag::helper[]
 func GetFunctionName(i interface{}) string {
   return runtime.FuncForPC(reflect.ValueOf(i).Pointer()).Name()
 }
@@ -282,4 +261,3 @@ func SetWriterReturn(w http.ResponseWriter, statusCode int, returnObject interfa
   w.Write(jsonResp)
 }
 
-// end::helper[]
